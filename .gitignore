@@ -35,6 +35,9 @@ Thumbs.db
 # Data / uploads
 data/
 
+# Demucs model cache
+models/
+
 # Docker
 pgdata/
 

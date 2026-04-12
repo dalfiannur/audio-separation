@@ -9,11 +9,82 @@ services:
       POSTGRES_PASSWORD: dev
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d stem_separator"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   redis:
     image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  migrate:
+    build: ./backend
+    command: uv run alembic upgrade head
+    environment:
+      STEM_DATABASE_URL: postgresql+asyncpg://dev:dev@postgres:5432/stem_separator
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
     ports:
-      - "6379:6379"
+      - "8000:8000"
+    environment:
+      STEM_DATABASE_URL: postgresql+asyncpg://dev:dev@postgres:5432/stem_separator
+      STEM_REDIS_URL: redis://redis:6379/0
+      STEM_STORAGE_PATH: /data
+      STEM_CORS_ORIGINS: '["http://localhost:5173"]'
+    volumes:
+      - appdata:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build: ./backend
+    command: uv run celery -A app.worker.tasks worker --loglevel=info
+    environment:
+      STEM_DATABASE_URL: postgresql+asyncpg://dev:dev@postgres:5432/stem_separator
+      STEM_REDIS_URL: redis://redis:6379/0
+      STEM_STORAGE_PATH: /data
+      TORCH_HOME: /models
+      NVIDIA_VISIBLE_DEVICES: all
+    volumes:
+      - appdata:/data
+      - ./models:/models:z
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
+  appdata:

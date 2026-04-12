@@ -18,7 +18,7 @@ dev-backend:
 	cd backend && uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 dev-worker:
-	cd backend && uv run celery -A app.worker.tasks worker --loglevel=info
+	cd backend && TORCH_HOME=../models uv run celery -A app.worker.tasks worker --loglevel=info
 
 db-migrate:
 	cd backend && uv run alembic upgrade head

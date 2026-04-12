@@ -1,3 +1,4 @@
+import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
@@ -10,6 +11,11 @@ config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+# Override sqlalchemy.url from env var if set (convert asyncpg -> psycopg2 for Alembic)
+db_url = os.environ.get("STEM_DATABASE_URL")
+if db_url:
+    config.set_main_option("sqlalchemy.url", db_url.replace("+asyncpg", "+psycopg2"))
 
 target_metadata = Base.metadata
 

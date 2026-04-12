@@ -35,7 +35,12 @@ async def create_job(file: UploadFile, db: AsyncSession = Depends(get_db)):
     )
     db.add(job)
     await db.commit()
-    await db.refresh(job)
+
+    # Re-fetch with eager-loaded stems to avoid async lazy-load error
+    result = await db.execute(
+        select(Job).where(Job.id == job_id).options(selectinload(Job.stems))
+    )
+    job = result.scalar_one()
 
     separate_stems.delay(str(job_id))
 
