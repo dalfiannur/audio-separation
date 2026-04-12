@@ -3,7 +3,7 @@ from pathlib import Path
 import soundfile as sf
 import torch
 
-STEM_NAMES = ["vocals", "drums", "bass", "other"]
+STEM_NAMES = ["vocals", "drums", "bass", "other", "guitar", "piano"]
 
 
 def load_audio(path: str, target_sr: int) -> torch.Tensor:

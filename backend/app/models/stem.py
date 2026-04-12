@@ -12,6 +12,8 @@ class StemType(str, enum.Enum):
     drums = "drums"
     bass = "bass"
     other = "other"
+    guitar = "guitar"
+    piano = "piano"
 
 
 class Stem(Base):

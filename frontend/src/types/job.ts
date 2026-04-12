@@ -1,5 +1,5 @@
 export type JobStatus = "pending" | "processing" | "completed" | "failed";
-export type StemType = "vocals" | "drums" | "bass" | "other";
+export type StemType = "vocals" | "drums" | "bass" | "other" | "guitar" | "piano";
 
 export const DEMUCS_MODELS = [
   "htdemucs",
