@@ -1,6 +1,5 @@
 from pathlib import Path
 
-import numpy as np
 import soundfile as sf
 import torch
 
@@ -35,7 +34,9 @@ def save_audio(tensor: torch.Tensor, path: str, sample_rate: int) -> None:
     sf.write(path, data, sample_rate, subtype="FLOAT")
 
 
-def run_demucs(input_path: str, output_dir: str) -> dict[str, str]:
+def run_demucs(
+    input_path: str, output_dir: str, model_name: str = "htdemucs"
+) -> dict[str, str]:
     """Run Demucs stem separation on an audio file.
 
     Returns a dict mapping stem type to output file path.
@@ -47,7 +48,7 @@ def run_demucs(input_path: str, output_dir: str) -> dict[str, str]:
     output.mkdir(parents=True, exist_ok=True)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = get_model("htdemucs")
+    model = get_model(model_name)
     model.to(device)
 
     wav = load_audio(input_path, model.samplerate)

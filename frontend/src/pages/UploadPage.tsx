@@ -1,19 +1,21 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createJob } from "../services/api";
+import { DEMUCS_MODELS, type DemucsModel } from "../types/job";
 
 export default function UploadPage() {
   const navigate = useNavigate();
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [model, setModel] = useState<DemucsModel>("htdemucs");
 
   const handleFile = useCallback(
     async (file: File) => {
       setError(null);
       setUploading(true);
       try {
-        const job = await createJob(file);
+        const job = await createJob(file, model);
         navigate(`/jobs/${job.id}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Upload failed");
@@ -21,7 +23,7 @@ export default function UploadPage() {
         setUploading(false);
       }
     },
-    [navigate],
+    [navigate, model],
   );
 
   const onDrop = useCallback(
@@ -48,6 +50,23 @@ export default function UploadPage() {
       <p className="mb-8 text-gray-500">
         Upload a music track to separate it into vocals, drums, bass, and other.
       </p>
+
+      <div className="mb-6 w-full max-w-lg">
+        <label className="mb-2 block text-sm font-medium text-gray-700">
+          Model
+        </label>
+        <select
+          value={model}
+          onChange={(e) => setModel(e.target.value as DemucsModel)}
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-blue-500 focus:outline-none"
+        >
+          {DEMUCS_MODELS.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div
         onDragOver={(e) => {

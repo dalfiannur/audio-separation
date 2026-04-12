@@ -2,9 +2,10 @@ import type { Job } from "../types/job";
 
 const BASE = "/api";
 
-export async function createJob(file: File): Promise<Job> {
+export async function createJob(file: File, modelName: string): Promise<Job> {
   const form = new FormData();
   form.append("file", file);
+  form.append("model_name", modelName);
   const res = await fetch(`${BASE}/jobs`, { method: "POST", body: form });
   if (!res.ok) throw new Error(`Upload failed: ${res.statusText}`);
   return res.json();

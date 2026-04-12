@@ -14,12 +14,26 @@ class JobStatus(str, enum.Enum):
     failed = "failed"
 
 
+DEMUCS_MODELS = [
+    "htdemucs",
+    "htdemucs_ft",
+    "htdemucs_6s",
+    "hdemucs_mmi",
+    "mdx",
+    "mdx_extra",
+    "mdx_q",
+    "mdx_extra_q",
+    "SIG",
+]
+
+
 class Job(Base):
     __tablename__ = "jobs"
 
     status: Mapped[JobStatus] = mapped_column(
         Enum(JobStatus), default=JobStatus.pending
     )
+    model_name: Mapped[str] = mapped_column(String(50), default="htdemucs")
     original_filename: Mapped[str] = mapped_column(String(255))
     input_file_path: Mapped[str] = mapped_column(String(1024))
     completed_at: Mapped[datetime | None] = mapped_column(

@@ -10,6 +10,7 @@ from app.schemas.stem import StemOut
 class JobOut(BaseModel):
     id: uuid.UUID
     status: JobStatus
+    model_name: str
     original_filename: str
     created_at: datetime
     completed_at: datetime | None = None

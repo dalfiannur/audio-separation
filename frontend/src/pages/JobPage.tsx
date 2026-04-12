@@ -52,9 +52,14 @@ export default function JobPage() {
     <div className="flex min-h-screen flex-col items-center p-8">
       <h1 className="mb-4 text-3xl font-bold">{job.original_filename}</h1>
 
-      <div className="mb-8 rounded-lg bg-gray-100 px-4 py-2 text-sm">
-        Status:{" "}
-        <span className="font-semibold capitalize">{job.status}</span>
+      <div className="mb-8 flex gap-4">
+        <div className="rounded-lg bg-gray-100 px-4 py-2 text-sm">
+          Status:{" "}
+          <span className="font-semibold capitalize">{job.status}</span>
+        </div>
+        <div className="rounded-lg bg-gray-100 px-4 py-2 text-sm">
+          Model: <span className="font-semibold">{job.model_name}</span>
+        </div>
       </div>
 
       {job.status === "processing" && (

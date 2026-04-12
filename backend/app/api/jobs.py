@@ -1,7 +1,7 @@
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.config import settings
 from app.core.deps import get_db
-from app.models.job import Job, JobStatus
+from app.models.job import DEMUCS_MODELS, Job, JobStatus
 from app.schemas.job import JobOut
 from app.worker.tasks import separate_stems
 
@@ -17,7 +17,17 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
 @router.post("", response_model=JobOut, status_code=201)
-async def create_job(file: UploadFile, db: AsyncSession = Depends(get_db)):
+async def create_job(
+    file: UploadFile,
+    model_name: str = Form(default="htdemucs"),
+    db: AsyncSession = Depends(get_db),
+):
+    if model_name not in DEMUCS_MODELS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid model. Must be one of: {', '.join(DEMUCS_MODELS)}",
+        )
+
     storage_dir = Path(settings.storage_path) / "uploads"
     storage_dir.mkdir(parents=True, exist_ok=True)
 
@@ -30,6 +40,7 @@ async def create_job(file: UploadFile, db: AsyncSession = Depends(get_db)):
 
     job = Job(
         id=job_id,
+        model_name=model_name,
         original_filename=file.filename or "audio.wav",
         input_file_path=str(file_path),
     )

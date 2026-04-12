@@ -29,7 +29,7 @@ def separate_stems(job_id: str) -> None:
 
         try:
             output_dir = f"{settings.storage_path}/stems/{job_id}"
-            stem_paths = run_demucs(job.input_file_path, output_dir)
+            stem_paths = run_demucs(job.input_file_path, output_dir, job.model_name)
 
             for stem_type_str, file_path in stem_paths.items():
                 stem = Stem(
